@@ -1,0 +1,783 @@
+---
+title: "Impact of the 2014 ACA Medicaid Expansion on Annual Out-Of-Pocket Medical Spending Among Aging Adults"
+subtitle: |
+    ECON 4950: Senior Seminar\
+    Melanie Jensen\
+    Southern Utah University\
+    April 7, 2026
+format: 
+  revealjs:
+    theme: league        
+    slide-number: true   
+    transition: fade
+    embed-resources: true
+    fontsize: 1.8em      
+bibliography: my_sources.bib
+citeproc: true
+execute:
+  eval: true
+  echo: false
+  warning: false
+  message: false
+---
+
+## Insurance Context
+
+-   **Risk Transfer and Loss Mitigation**: At its core, insurance is a financial mechanism designed to **transfer the risk of low-probability, high-cost "losses"** from an individual to a larger, diversified risk pool. By paying a premium (or having it subsidized via Medicaid), an individual caps their potential financial exposure in exchange for the insurer assuming the liability for catastrophic medical events. This structural shift is essential for maintaining household solvency, as it prevents sudden medical shocks from depleting a family's lifetime savings or assets.
+
+-   **OOP Spending as a Measure of Residual Risk**: Out-of-pocket (OOP) spending represents the **"residual risk" an individual continues to bear even after insurance or public subsidies are applied**. This metric — deductibles, co-payments, and coinsurance — is the most direct indicator of whether an insurance policy is successfully fulfilling its risk-mitigation role. By analyzing changes in OOP spending, we can empirically determine whether a policy intervention effectively shifted the financial burden away from the household and into the public risk pool.
+
+## Motivation: Risk and the Coverage Gap
+
+-   **Financial Risk and Healthcare Losses**: Medical expense risk remains a **primary driver of financial instability and bankruptcy for low-income households** in the United States. Prior to the ACA, many non-disabled, childless adults were categorically excluded from Medicaid regardless of how low their income was, leaving them with no formal risk-transfer mechanism and exposing them to 100% of their medical loss risk.
+
+-   **The ACA "Coverage Gap"**: Prior to the 2014 Medicaid expansion, many low-income adults were trapped in a **"coverage gap" — earning too much for traditional Medicaid but not enough for private subsidies**. Adults aged 50 to 65 are especially vulnerable in this gap: their medical needs are rising, yet they are not eligible for Medicare, and the financial consequences of large medical expenditures are especially severe given their proximity to retirement.
+
+## Research Question
+
+**Did the 2014 ACA Medicaid expansion significantly reduce annual out-of-pocket medical spending for non-retired adults aged 50 to 65 in expansion states relative to non-expansion states?**
+
+-   **Hypothesis**: Drawing on the risk-transfer framework and existing empirical evidence, expansion states are expected to show a statistically significant **decrease in asinh-transformed OOP spending** following 2014, relative to the control group of non-expansion states.
+
+-   **Identification Strategy**: A **Difference-in-Differences (DiD)** framework is used to isolate the causal effect of the expansion by comparing the pre- and post-2014 change in OOP spending between treated and control states.
+
+# Literature Review
+
+## Prior Evidence
+
+-   **Risk Reduction**: @guthrie2020 and @mazurenko2018 confirm that **Medicaid expansion is associated with significant reductions in catastrophic medical debt**, effectively functioning as a risk-transfer mechanism that reduces the probability of medical expenditures exceeding 10% of household income for low-income populations. These findings provide the theoretical and empirical baseline for expecting a measurable decline in OOP spending following expansion.
+
+-   **Coverage Gap**: Prior to 2014, the American healthcare landscape was characterized by a **"coverage gap" where non-disabled, childless adults were systematically excluded from Medicaid** regardless of their income level. The 2014 ACA expansion standardized eligibility at 138% of the Federal Poverty Level, providing this previously uninsured cohort access to public coverage for the first time [@healthcare_gov_2024]. @ali2016 find that this transition resulted in a direct decline in the residual financial burden carried by individuals — particularly those with chronic conditions.
+
+
+## Gap in the Literature and This Study's Contribution
+
+::: {style="font-size: 0.9em;"}
+
+-   **Gap — Age-Restricted Samples**: A significant portion of the existing literature, including @guthrie2020, focuses on impact across all adults or younger cohorts. This leaves a gap in understanding regarding older cohorts, who are approaching retirement, but are not yet eligible for medicare. This older cohort occupies a uniquely exposed position where there are rising medical needs, no Medicare eligibility, and limited time to absorb financial shocks before retirement. This is why this warrants direct examination.
+
+-   **Contribution 1 — Focused Population**: This study **restricts the analysis to non-retired adults aged 50 to 65**, the population most likely to have gained Medicaid eligibility through the expansion and most vulnerable to high OOP spending in the absence of coverage. This produces a more internally valid estimate of the policy's financial protection effect for a high-risk, underexamined subgroup.
+
+-   **Contribution 2 — Retirement Status as an Explicit Exclusion**: Rather than controlling for retirement status, this study **excludes retired individuals entirely**, removing a confounding source of distinct insurance and income structures. By decoupling retirement from biological age, the analysis avoids attributing spending patterns driven by the transition out of the workforce to the Medicaid expansion itself.
+
+:::
+
+# Data
+
+## Data Sources
+
+::: {style="font-size: 0.9em;"}
+
+-   **Primary Source — Panel Study of Income Dynamics (PSID)**: This analysis uses longitudinal data from the PSID biennial waves of **2011, 2013, 2015, and 2017**. The PSID was selected because it includes **state-level identifiers** for each respondent across waves — a feature essential for assigning treatment status based on each state's Medicaid expansion decision. It also provides both family-level medical expenditure data and individual-level demographic information, enabling a panel DiD design.
+
+-   **Considered but Rejected**: The Health and Retirement Study (HRS) and the Medical Expenditure Panel Survey (MEPS) were both evaluated. Each was ultimately discarded because **state-level identifiers are not publicly accessible**, making them unsuitable for a state-based DiD design.
+
+:::
+
+## Shortcomings of the Data Sources
+
+::: {style="font-size: 0.9em;"}
+
+-   **Family–Individual Structural Misalignment**: The PSID reports medical expenditure data at the **family unit level**, while demographic controls (age, sex) are tied to specific individuals. This structural mismatch required restricting the analysis to **Heads of Household** as the merge anchor — a necessary simplification that may not fully capture spending patterns for non-head family members.
+
+-   **Missing 2011 Treatment-Group Observations**: A subset of the treatment group has no 2011 observations in the PSID extract used, restricting the pre-trend visualization to a **single pre-expansion wave (2013)** rather than two. This prevents a full visual evaluation of the parallel trends assumption and places additional weight on the placebo test to validate the identification strategy. As DiD only requires a minimum of one pre-treatment period, the analysis continues, but with the caveat that the visual representation of parallel trends is less robust. 
+
+-   **Biennial Measurement**: The PSID's biennial structure means OOP spending is measured only every two years, which **limits precision in identifying when** the financial effect of the expansion materialized and prevents a finer-grained event study.
+
+:::
+
+## Final Dataset
+
+::: {style="font-size: 0.9em;"}
+
+-   **Panel Construction**: The raw PSID data arrives in **"wide" format** with year-specific column names (e.g., `state_11`, `med_bills_13`). Using `pivot_longer` and string pattern matching, the data were restructured into a **tidy long panel** with one row per individual-year observation, enabling consistent comparison across the 2011–2017 waves.
+
+-   **Sample Restrictions**: The analysis is limited to **non-retired heads of household aged 50 to 65** who appear in all four waves, with valid state codes and non-missing OOP data. States that adopted Medicaid expansion in 2015 or 2016 are dropped to preserve a clean pre/post contrast.
+
+-   **Merge Strategy**: The ACA adoption reference frame is merged onto the panel by state abbreviation. Each individual-year observation is assigned a binary treatment indicator (1 = 2014 expansion state, 0 = never-expanding state).
+
+-   **Final Sample**: After all restrictions, the analytic dataset contains **3,509 individual-year observations** drawn from 2014 expansion states and never-expanding states across four biennial waves.
+
+:::
+
+## Variable Definitions 
+
+
+```{r}
+#| label: data loading
+#| include: false
+
+library(readxl)
+library(tidyverse)
+library(knitr)
+library(kableExtra)
+
+data <- read_excel("/Users/melaniejensen/Library/CloudStorage/OneDrive-SouthernUtahUniversity/ECON 4950/Capstone Project/J359150/J359150.xlsx")
+data1 <- data |> 
+  mutate(
+    interview_number = ER30001,
+    individual_number = ER30002,
+    sex = ER32000,
+    state_11 = ER47301,
+    med_bills_11 = ER48949,
+    state_13 = ER53003,
+    med_bills_13 = ER54702,
+    state_15 = ER60003,
+    med_bills_15 = ER61813,
+    state_17 = ER66003,
+    med_bills_17 = ER67867,
+    r2h_11 = ER34103,
+    r2h_13 = ER34203,
+    r2h_15 = ER34303,
+    r2h_17 = ER34503,
+    age_11 = ER47317,
+    age_13 = ER53017,
+    age_15 = ER60017,
+    age_17 = ER66017,
+    retired_11 = ER34116,
+    retired_13 = ER34216,
+    retired_15 = ER34317,
+    retired_17 = ER34516
+  ) |> 
+  filter(
+    sex < 9,
+    r2h_11 == 10,
+    r2h_13 == 10,
+    r2h_15 == 10,
+    r2h_17 == 10,
+    !retired_11 %in% c(0, 9),
+    !retired_13 %in% c(0, 9),
+    !retired_15 %in% c(0, 9),
+    !retired_17 %in% c(0, 9),
+    !state_11 %in% c(0,99),
+    !state_13 %in% c(0,99),
+    !state_15 %in% c(0,99),
+    !state_17 %in% c(0,99)
+  ) |> 
+  mutate(
+    sex = case_when(sex == 1 ~ "Male",
+                    sex == 2 ~ "Female"),
+    retired_11 = case_when(retired_11 == 4 ~ "Retired",
+                           retired_11 != 4 ~ "Not Retired"),
+    retired_13 = case_when(retired_13 == 4 ~ "Retired",
+                           retired_13 != 4 ~ "Not Retired"),
+    retired_15 = case_when(retired_15 == 4 ~ "Retired",
+                           retired_15 != 4 ~ "Not Retired"),
+    retired_17 = case_when(retired_17 == 4 ~ "Retired",
+                           retired_17 != 4 ~ "Not Retired"),
+    state_11 = case_when(
+      state_11 == 1 ~ "AL", state_11 == 2 ~ "AZ", state_11 == 3 ~ "AR", state_11 == 4 ~ "CA",
+      state_11 == 5 ~ "CO", state_11 == 6 ~ "CT", state_11 == 7 ~ "DE", state_11 == 8 ~ "DC",
+      state_11 == 9 ~ "FL", state_11 == 10 ~ "GA", state_11 == 11 ~ "ID", state_11 == 12 ~ "IL",
+      state_11 == 13 ~ "IN", state_11 == 14 ~ "IA", state_11 == 15 ~ "KS", state_11 == 16 ~ "KY",
+      state_11 == 17 ~ "LA", state_11 == 18 ~ "ME", state_11 == 19 ~ "MD", state_11 == 20 ~ "MA",
+      state_11 == 21 ~ "MI", state_11 == 22 ~ "MN", state_11 == 23 ~ "MS", state_11 == 24 ~ "MO",
+      state_11 == 25 ~ "MT", state_11 == 26 ~ "NE", state_11 == 27 ~ "NV", state_11 == 28 ~ "NH",
+      state_11 == 29 ~ "NJ", state_11 == 30 ~ "NM", state_11 == 31 ~ "NY", state_11 == 32 ~ "NC",
+      state_11 == 33 ~ "ND", state_11 == 34 ~ "OH", state_11 == 35 ~ "OK", state_11 == 36 ~ "OR",
+      state_11 == 37 ~ "PA", state_11 == 38 ~ "RI", state_11 == 39 ~ "SC", state_11 == 40 ~ "SD",
+      state_11 == 41 ~ "TN", state_11 == 42 ~ "TX", state_11 == 43 ~ "UT", state_11 == 44 ~ "VT",
+      state_11 == 45 ~ "VA", state_11 == 46 ~ "WA", state_11 == 47 ~ "WV", state_11 == 48 ~ "WI",
+      state_11 == 49 ~ "WY", state_11 == 50 ~ "AK", state_11 == 51 ~ "HI"),
+    state_13 = case_when(
+      state_13 == 1 ~ "AL", state_13 == 2 ~ "AZ", state_13 == 3 ~ "AR", state_13 == 4 ~ "CA",
+      state_13 == 5 ~ "CO", state_13 == 6 ~ "CT", state_13 == 7 ~ "DE", state_13 == 8 ~ "DC",
+      state_13 == 9 ~ "FL", state_13 == 10 ~ "GA", state_13 == 11 ~ "ID", state_13 == 12 ~ "IL",
+      state_13 == 13 ~ "IN", state_13 == 14 ~ "IA", state_13 == 15 ~ "KS", state_13 == 16 ~ "KY",
+      state_13 == 17 ~ "LA", state_13 == 18 ~ "ME", state_13 == 19 ~ "MD", state_13 == 20 ~ "MA",
+      state_13 == 21 ~ "MI", state_13 == 22 ~ "MN", state_13 == 23 ~ "MS", state_13 == 24 ~ "MO",
+      state_13 == 25 ~ "MT", state_13 == 26 ~ "NE", state_13 == 27 ~ "NV", state_13 == 28 ~ "NH",
+      state_13 == 29 ~ "NJ", state_13 == 30 ~ "NM", state_13 == 31 ~ "NY", state_13 == 32 ~ "NC",
+      state_13 == 33 ~ "ND", state_13 == 34 ~ "OH", state_13 == 35 ~ "OK", state_13 == 36 ~ "OR",
+      state_13 == 37 ~ "PA", state_13 == 38 ~ "RI", state_13 == 39 ~ "SC", state_13 == 40 ~ "SD",
+      state_13 == 41 ~ "TN", state_13 == 42 ~ "TX", state_13 == 43 ~ "UT", state_13 == 44 ~ "VT",
+      state_13 == 45 ~ "VA", state_13 == 46 ~ "WA", state_13 == 47 ~ "WV", state_13 == 48 ~ "WI",
+      state_13 == 49 ~ "WY", state_13 == 50 ~ "AK", state_13 == 51 ~ "HI"),
+    state_15 = case_when(
+      state_15 == 1 ~ "AL", state_15 == 2 ~ "AZ", state_15 == 3 ~ "AR", state_15 == 4 ~ "CA",
+      state_15 == 5 ~ "CO", state_15 == 6 ~ "CT", state_15 == 7 ~ "DE", state_15 == 8 ~ "DC",
+      state_15 == 9 ~ "FL", state_15 == 10 ~ "GA", state_15 == 11 ~ "ID", state_15 == 12 ~ "IL",
+      state_15 == 13 ~ "IN", state_15 == 14 ~ "IA", state_15 == 15 ~ "KS", state_15 == 16 ~ "KY",
+      state_15 == 17 ~ "LA", state_15 == 18 ~ "ME", state_15 == 19 ~ "MD", state_15 == 20 ~ "MA",
+      state_15 == 21 ~ "MI", state_15 == 22 ~ "MN", state_15 == 23 ~ "MS", state_15 == 24 ~ "MO",
+      state_15 == 25 ~ "MT", state_15 == 26 ~ "NE", state_15 == 27 ~ "NV", state_15 == 28 ~ "NH",
+      state_15 == 29 ~ "NJ", state_15 == 30 ~ "NM", state_15 == 31 ~ "NY", state_15 == 32 ~ "NC",
+      state_15 == 33 ~ "ND", state_15 == 34 ~ "OH", state_15 == 35 ~ "OK", state_15 == 36 ~ "OR",
+      state_15 == 37 ~ "PA", state_15 == 38 ~ "RI", state_15 == 39 ~ "SC", state_15 == 40 ~ "SD",
+      state_15 == 41 ~ "TN", state_15 == 42 ~ "TX", state_15 == 43 ~ "UT", state_15 == 44 ~ "VT",
+      state_15 == 45 ~ "VA", state_15 == 46 ~ "WA", state_15 == 47 ~ "WV", state_15 == 48 ~ "WI",
+      state_15 == 49 ~ "WY", state_15 == 50 ~ "AK", state_15 == 51 ~ "HI"),
+    state_17 = case_when(
+      state_17 == 1 ~ "AL", state_17 == 2 ~ "AZ", state_17 == 3 ~ "AR", state_17 == 4 ~ "CA",
+      state_17 == 5 ~ "CO", state_17 == 6 ~ "CT", state_17 == 7 ~ "DE", state_17 == 8 ~ "DC",
+      state_17 == 9 ~ "FL", state_17 == 10 ~ "GA", state_17 == 11 ~ "ID", state_17 == 12 ~ "IL",
+      state_17 == 13 ~ "IN", state_17 == 14 ~ "IA", state_17 == 15 ~ "KS", state_17 == 16 ~ "KY",
+      state_17 == 17 ~ "LA", state_17 == 18 ~ "ME", state_17 == 19 ~ "MD", state_17 == 20 ~ "MA",
+      state_17 == 21 ~ "MI", state_17 == 22 ~ "MN", state_17 == 23 ~ "MS", state_17 == 24 ~ "MO",
+      state_17 == 25 ~ "MT", state_17 == 26 ~ "NE", state_17 == 27 ~ "NV", state_17 == 28 ~ "NH",
+      state_17 == 29 ~ "NJ", state_17 == 30 ~ "NM", state_17 == 31 ~ "NY", state_17 == 32 ~ "NC",
+      state_17 == 33 ~ "ND", state_17 == 34 ~ "OH", state_17 == 35 ~ "OK", state_17 == 36 ~ "OR",
+      state_17 == 37 ~ "PA", state_17 == 38 ~ "RI", state_17 == 39 ~ "SC", state_17 == 40 ~ "SD",
+      state_17 == 41 ~ "TN", state_17 == 42 ~ "TX", state_17 == 43 ~ "UT", state_17 == 44 ~ "VT",
+      state_17 == 45 ~ "VA", state_17 == 46 ~ "WA", state_17 == 47 ~ "WV", state_17 == 48 ~ "WI",
+      state_17 == 49 ~ "WY", state_17 == 50 ~ "AK", state_17 == 51 ~ "HI")
+  ) |> 
+  filter(
+    med_bills_11 <= 9999997,
+    med_bills_13 <= 9999997,
+    med_bills_15 <= 9999997,
+    med_bills_17 <= 9999997
+  ) |> 
+  select(
+    individual_number, 
+    sex,
+    state_11, med_bills_11,
+    state_13, med_bills_13,
+    state_15, med_bills_15,
+    state_17, med_bills_17,
+    age_11, age_13, age_15, age_17,
+    retired_11, retired_13, retired_15, retired_17
+  )
+
+panel_data <- data1 |> 
+  pivot_longer(
+    cols = starts_with(c("state_", "med_bills_", "age_", "retired_")), 
+    names_to  = c(".value", "year"), 
+    names_pattern = "(.*)_(.*)"
+  ) |> 
+  mutate(year = as.numeric(year) + 2000) |> 
+  rename('oop_spending' = 'med_bills')
+
+expansion_ref <- data.frame(
+  state = c(
+    "CT", "DC", "MN", "NJ", "WA", "MA", "NY", "VT", "DE", "CA",
+    "AZ", "AR", "CO", "HI", "IL", "IA", "KY", "MD", "MI", "NV", 
+    "NM", "ND", "OH", "OR", "RI", "WV", "NH", "AK", "IN", "PA", 
+    "LA", "MT", "ME", "VA", "ID", "NE", "UT", "MO", "OK", "NC", "SD",
+    "AL", "FL", "GA", "KS", "MS", "SC", "TN", "TX", "WI", "WY"
+  ),
+  expansion_year = c(
+    rep("2014", 27), 
+    rep("2015", 3), 
+    rep("2016", 2), 
+    rep("2019", 2), 
+    rep("2020", 3), 
+    rep("2021", 2), 
+    rep("2023", 2), 
+    rep("Non-Expansion", 10)
+  )
+)
+
+treated_states <- expansion_ref$state[expansion_ref$expansion_year == "2014"]
+drop_states    <- expansion_ref$state[expansion_ref$expansion_year %in% c("2015", "2016")]
+
+did_data <- panel_data |> 
+  mutate(
+    sexM      = ifelse(sex == 'Male', 1, 0),
+    retiredT  = ifelse(retired == 'Retired', 1, 0),
+    asinh_oop = asinh(oop_spending),
+    post      = ifelse(year < 2014, 0, 1),
+    treatment = ifelse(state %in% treated_states, 1, 0)
+  ) |> 
+  mutate(interaction = post * treatment) |> 
+  select(!c(sex, retired)) |>
+  filter(retiredT == 0, age >= 50, age <= 65) |>
+  filter(!state %in% drop_states)
+
+```
+
+::: {style="transform: scale(1.5); transform-origin: top center;"}
+
+```{r}
+#| label: var-def-table
+#| results: asis
+
+var_def <- data.frame(
+  Variable      = c("asinh(OOP)", "Treatment", "Post", "Treatment × Post",
+                    "Age", "Sex (Male)"),
+  Type          = c("Outcome (Y)", "X — Treatment", "X — Time", "X — Key Regressor",
+                    "X — Control", "X — Control"),
+  Definition    = c(
+    "Inverse hyperbolic sine of annual family OOP medical spending; handles zero values and right skew",
+    "1 if individual resides in a state that expanded Medicaid in 2014; 0 for never-expanding states",
+    "1 for post-expansion waves (2015, 2017); 0 for pre-expansion waves (2011, 2013)",
+    "Interaction of Treatment × Post; the DiD coefficient of interest (β₁)",
+    "Head of household age in years; continuous",
+    "1 if head of household is male; 0 if female"
+  )
+)
+
+var_def |>
+  kbl(
+    format    = "html",
+    align     = "lll", 
+    col.names = c("Variable", "Role", "Definition")
+  ) |>
+  kable_styling(
+    bootstrap_options = c("hover", "condensed", "striped"),
+    font_size  = 15,
+    full_width = TRUE
+  ) |>
+  column_spec(1, bold = TRUE, width = "7em") |>
+  column_spec(2, width = "8em") |>
+  column_spec(3, width = "20em")
+
+```
+
+:::
+
+# Summary Statistics
+
+## Table 1: Expansion Groups {.center}
+
+```{r}
+#| label: tbl-adoption
+#| results: asis
+#| tbl-cap: "Medicaid Expansion under the Affordable Care Act"
+
+expansion_ref_display <- expansion_ref
+
+analysis_counts <- did_data |> 
+  group_by(state) |> 
+  summarise(Indiv_Count = n(), .groups = 'drop')
+
+summary_table <- expansion_ref_display |> 
+  left_join(analysis_counts, by = "state") |> 
+  mutate(Indiv_Count = ifelse(is.na(Indiv_Count), 0, Indiv_Count)) |> 
+  group_by(expansion_year) |> 
+  summarise(
+    States      = paste(sort(unique(state)), collapse = ", "),
+    Num_States  = n_distinct(state),
+    Indiv_Count = sum(Indiv_Count)
+  ) |> 
+  mutate(Share_of_Sample = (Indiv_Count / sum(Indiv_Count)))
+
+order_levels <- c("Pre-2014","2014","2015","2016","2019","2020","2021","2023","Non-Expansion")
+
+summary_table |> 
+  mutate(expansion_year = factor(expansion_year, levels = order_levels)) |> 
+  arrange(expansion_year) |> 
+  select(expansion_year, States, Num_States, Indiv_Count, Share_of_Sample) |> 
+  kbl(
+    format    = "html",
+    align     = "llrrr", 
+    digits    = 3,
+    col.names = c("Expansion Group", "States", "N States", "N Adults", "Share of Sample")
+  ) |> 
+  kable_styling(
+    bootstrap_options = c("hover", "condensed"), 
+    font_size = 16
+  )
+
+```
+
+## Table 2: Overall Summary Statistics {.center}
+
+::: {style="transform: scale(1.2); transform-origin: top center;"}
+
+```{r}
+#| label: tbl-all-stats
+#| results: asis
+#| tbl-cap: "Overall Summary Statistics"
+
+overall_stats <- did_data |> 
+  select(asinh_oop, age, sexM) |> 
+  pivot_longer(cols = everything(), names_to = "Variable", values_to = "value") |> 
+  group_by(Variable) |> 
+  summarize(
+    Mean   = mean(value, na.rm = TRUE),
+    Median = median(value, na.rm = TRUE), 
+    SD     = sd(value, na.rm = TRUE),
+    Min    = min(value, na.rm = TRUE),   
+    Max    = max(value, na.rm = TRUE), 
+    .groups = "drop"
+  ) |> 
+  mutate(Variable = case_when(
+    Variable == "asinh_oop" ~ "ASineH OOP",
+    Variable == "age"       ~ "Age",
+    Variable == "sexM"      ~ "Sex (1=Male)",
+    TRUE ~ Variable
+  )) |> 
+  bind_rows(data.frame(Variable = "Observations", Mean = nrow(did_data))) |> 
+  mutate(across(-Variable, ~ case_when(
+    Variable == "Observations" & !is.na(.) ~ sprintf("%.0f", .),
+    Variable == "Observations" & is.na(.)  ~ "",
+    TRUE ~ sprintf("%.2f", .)
+  )))
+
+overall_stats |> 
+  kbl(format = "html", align = "lccccc", digits = 2,
+      col.names = c("Variable", "Mean", "Med", "SD", "Min", "Max")) |> 
+  kable_styling(bootstrap_options = c("hover", "condensed", "striped"),
+                font_size = 22, full_width = FALSE) |> 
+  row_spec(nrow(overall_stats), bold = TRUE)
+
+```
+
+:::
+
+## Table 3: Summary Statistics by Treatment Status {.center}
+
+```{r}
+#| label: tbl-sep-stats
+#| results: asis
+#| tbl-cap: "Overall Summary Statistics by Treatment Status"
+
+summary_stats <- did_data |> 
+  select(treatment, asinh_oop, age, sexM) |> 
+  pivot_longer(cols = -treatment, names_to = "Variable", values_to = "value") |> 
+  group_by(Variable, treatment) |> 
+  summarize(Mean = mean(value, na.rm = TRUE), SD = sd(value, na.rm = TRUE),
+            Median = median(value, na.rm = TRUE), Min = min(value, na.rm = TRUE),
+            Max = max(value, na.rm = TRUE), .groups = "drop") |> 
+  pivot_wider(names_from = treatment, values_from = c(Mean, Median, SD, Min, Max)) |> 
+  mutate(Variable = case_when(
+    Variable == "asinh_oop" ~ "ASineH OOP",
+    Variable == "age"       ~ "Age",
+    Variable == "sexM"      ~ "Sex (1=Male)",
+    TRUE ~ Variable
+  )) |> 
+  select(Variable, Mean_0, Median_0, SD_0, Min_0, Max_0,
+                   Mean_1, Median_1, SD_1, Min_1, Max_1) |> 
+  bind_rows(data.frame(Variable = "Observations",
+                       Mean_0 = sum(did_data$treatment == 0),
+                       Mean_1 = sum(did_data$treatment == 1))) |> 
+  mutate(across(-Variable, ~ case_when(
+    Variable == "Observations" & !is.na(.) ~ sprintf("%.0f", .),
+    Variable == "Observations" & is.na(.)  ~ "",
+    TRUE ~ sprintf("%.2f", .)
+  )))
+
+summary_stats |> 
+  kbl(format = "html", align = "lcccccccccc", digits = 2,
+      col.names = c("Variable", "Mean","Med","SD","Min","Max",
+                                "Mean","Med","SD","Min","Max")) |> 
+  add_header_above(c(" " = 1, "Control States" = 5, "Treated States" = 5)) |> 
+  kable_styling(bootstrap_options = c("hover", "condensed", "striped"),
+                font_size = 16, full_width = TRUE) |> 
+  row_spec(nrow(summary_stats), bold = TRUE)
+
+```
+
+## Table 4: Pre-Event Balance Table {.center}
+
+```{r}
+#| label: tbl-balance
+#| results: asis
+#| tbl-cap: "Pre-Event Balance Table"
+
+balance_pre <- did_data |> 
+  filter(post == 0) |> 
+  select(treatment, asinh_oop, age, sexM) |> 
+  pivot_longer(cols = -treatment, names_to = "Variable", values_to = "value") |> 
+  group_by(Variable) |> 
+  summarize(
+    Mean_0  = mean(value[treatment == 0], na.rm = TRUE),
+    SD_0    = sd(value[treatment == 0], na.rm = TRUE),
+    Mean_1  = mean(value[treatment == 1], na.rm = TRUE),
+    SD_1    = sd(value[treatment == 1], na.rm = TRUE),
+    Diff    = Mean_1 - Mean_0,
+    P_Value = t.test(value ~ treatment)$p.value,
+    .groups = "drop"
+  ) |> 
+  mutate(Variable = case_when(
+    Variable == "asinh_oop" ~ "ASineH OOP",
+    Variable == "age"       ~ "Age",
+    Variable == "sexM"      ~ "Sex (1=Male)",
+    TRUE ~ Variable
+  )) |> 
+  select(Variable, Mean_0, SD_0, Mean_1, SD_1, Diff, P_Value) |> 
+  bind_rows(data.frame(
+    Variable = "Observations",
+    Mean_0 = sum(did_data$treatment == 0 & did_data$post == 0),
+    Mean_1 = sum(did_data$treatment == 1 & did_data$post == 0)
+  )) |> 
+  mutate(across(-Variable, ~ case_when(
+    Variable == "Observations" & !is.na(.) ~ sprintf("%.0f", .),
+    Variable == "Observations" & is.na(.)  ~ "",
+    TRUE ~ sprintf("%.2f", .)
+  )))
+
+balance_pre |> 
+  kbl(format = "html", align = "lcccccc", digits = 2,
+      col.names = c("Variable", "Mean","SD","Mean","SD","Diff","P-Value")) |> 
+  add_header_above(c(" " = 1, "Control" = 2, "Treated" = 2, "Comparison" = 2)) |> 
+  kable_styling(bootstrap_options = c("hover", "condensed", "striped"),
+                font_size = 20, full_width = FALSE) |> 
+  column_spec(7, bold = TRUE) |> 
+  row_spec(nrow(balance_pre), bold = TRUE)
+
+```
+
+# Methods
+
+## Difference-in-Differences: Why This Method
+
+-   **The Core Problem**: Because states self-selected into Medicaid expansion, a simple comparison of OOP spending between expansion and non-expansion states would conflate the policy's effect with pre-existing differences between those states — high-income, politically progressive states may have expanded and also have lower OOP spending for entirely unrelated reasons.
+
+-   **Why DiD**: DiD addresses this by leveraging **variation in adoption timing** as a source of quasi-experimental identification. The estimator differences out both baseline differences between treatment and control states *and* common time trends affecting all states, leaving only the policy's causal effect. The key requirement is that treatment and control states would have followed the same OOP spending trend in the absence of the expansion — which is testable in the pre-period.
+
+-   **Why DiD is Appropriate Here**: The 2014 Medicaid expansion created a clean **natural experiment** — a discrete, policy-driven shock to insurance eligibility that affected some states but not others at a specific point in time. This setting is precisely the context DiD was designed for.
+
+## The Estimating Equation
+
+**The core regression:**
+
+$$\text{asinh(OOP)}_{ist} = \beta_0 + \beta_1(\text{Treat}_s \times \text{Post}_t) + \beta_2\text{Age}_{ist} + \beta_3\text{Male}_{ist} + \alpha_s + \gamma_t + \varepsilon_{ist}$$
+
+::: {style="font-size: 0.88em;"}
+
+| Term | Definition |
+|------|-----------|
+| $\beta_1$ | **Coefficient of interest** — average DiD treatment effect on asinh OOP |
+| $\text{Treat}_s$ | = 1 for 2014 expansion states; = 0 for never-expanding states |
+| $\text{Post}_t$ | = 1 for 2015 and 2017 waves; = 0 for 2011 and 2013 waves |
+| $\alpha_s$ | State fixed effects — absorb all time-invariant state differences |
+| $\gamma_t$ | Year fixed effects — absorb common shocks affecting all states |
+| SE clustering | Standard errors **clustered at the state level** to account for within-state correlation in OOP spending across individuals and over time |
+
+:::
+
+## Identifying Assumptions
+
+-   **Parallel Trends**: The core assumption is that, absent the expansion, treatment and control states would have followed the **same OOP spending trajectory over time**. This cannot be observed in the counterfactual but is evaluated in the pre-period via the trends figure and pre-event balance table. Pre-period OOP spending is not statistically different between groups, which is consistent with this assumption.
+
+-   **Stable Unit Treatment Value Assumption (SUTVA)**: Treatment in one state must not affect outcomes in another. This is largely satisfied here — states adopting later in 2014 were committed to expansion well before their formal effective date, making the window for cross-state behavioral spillovers (e.g., individuals relocating to access coverage) negligible.
+
+-   **No Anticipation**: Individuals should not change their OOP spending behavior in anticipation of future Medicaid eligibility. Given that many low-income adults in this age group lacked information about the expansion timeline, and that coverage only became effective upon enrollment, this assumption is considered plausible.
+
+## Problems with the Method
+
+::: {style="font-size: 0.9em;"}
+
+-   **Selection Bias in Treatment and Control Groups**: States that never expanded Medicaid may differ from 2014 expansion states along **unobservable dimensions** — political environment, baseline health infrastructure, income distributions — that could independently drive differential OOP spending trends. These unobservable differences cannot be ruled out and represent the primary internal validity threat.
+
+-   **Single Pre-Expansion Wave**: Because 2011 observations are unavailable for a subset of the treatment group, the pre-trend evaluation is limited to **a single pre-period wave (2013)**. This prevents a full multi-wave visual test of the parallel trends assumption, placing additional weight on the placebo test as the primary validation tool.
+
+-   **Compositional Differences Between Groups**: The balance table reveals a **statistically significant difference in sex composition** between treatment and control states — treatment states have a higher share of male heads of household. While this is addressed by including sex as a regression control, unobservable compositional differences may persist.
+
+-   **Biennial Data**: The two-year intervals between PSID waves prevent identification of **when exactly** within the post-period the effect materialized, limiting the precision of event-study-style analysis.
+
+:::
+
+## Parallel Trends Evidence {.center}
+
+```{r}
+#| label: fig-parallel
+#| fig-cap: "Pre- and Post-Expansion Trends in Mean ASineH OOP Spending by Treatment Status"
+#| fig-width: 9
+#| fig-height: 4.5
+
+library(ggplot2)
+
+parallel_trends <- did_data |>
+  group_by(year, treatment) |>
+  summarise(
+    mean_oop = mean(asinh_oop, na.rm = TRUE),
+    se_oop   = sd(asinh_oop, na.rm = TRUE) / sqrt(n()),
+    .groups  = "drop"
+  ) |>
+  mutate(
+    ci_lower = mean_oop - 1.96 * se_oop,
+    ci_upper = mean_oop + 1.96 * se_oop,
+    Group = ifelse(treatment == 1,
+                   "Treatment (Expanded 2014)",
+                   "Control (Never Expanded)")
+  )
+
+ggplot(parallel_trends, aes(x = year, y = mean_oop,
+                             color = Group, linetype = Group)) +
+  geom_ribbon(aes(ymin = ci_lower, ymax = ci_upper, fill = Group),
+              alpha = 0.15, color = NA) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2) +
+  geom_vline(xintercept = 2014, linetype = "dashed",
+             color = "black", linewidth = 0.5) +
+  annotate("text", x = 2014.1, y = 0.62,
+           label = "Expansion\n(2014)", hjust = 0, size = 2.8) +
+  scale_x_continuous(breaks = c(2013, 2015, 2017), limits = c(2012, 2018)) +
+  scale_color_manual(values = c("Treatment (Expanded 2014)" = "black",
+                                "Control (Never Expanded)"  = "gray50")) +
+  scale_fill_manual(values  = c("Treatment (Expanded 2014)" = "black",
+                                "Control (Never Expanded)"  = "gray50")) +
+  scale_linetype_manual(values = c("Treatment (Expanded 2014)" = "solid",
+                                   "Control (Never Expanded)"  = "dashed")) +
+  labs(x = "Year", y = "Mean ASineH OOP Spending",
+       color = NULL, linetype = NULL, fill = NULL) +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        legend.text  = element_text(size = 9),
+        axis.title   = element_text(size = 10),
+        axis.text    = element_text(size = 9))
+
+```
+
+## Reading the Parallel Trends Figure
+
+-   **Pre-Expansion (2013)**: The 95% confidence intervals for treatment and control states **fully overlap**, indicating no statistically distinguishable difference in mean OOP spending before the policy change. This is consistent with the parallel trends assumption.
+
+-   **Post-Expansion Divergence**: Following 2014, the treatment group's mean OOP spending **declines** while the control group's **rises**. The intervals still overlap in 2015, but by 2017 they **no longer overlap** — the difference had become statistically distinguishable. The pre-period balance table reinforces this: no statistically significant difference in mean OOP spending exists between groups in the 2011–2013 window.
+
+-   **Implication**: Together, the figure and balance table provide the pre-period evidence in support of the parallel trends assumption. The formal test of any pre-existing differential trend is conducted through the placebo test in the robustness checks.
+
+# Results
+
+## Main DiD Results {.center}
+
+```{r}
+#| label: tbl-main-results
+#| results: asis
+#| tbl-cap: "Main DiD Regression Results"
+
+main_tidy <- data.frame(
+  Variable  = c("Treatment × Post", "Age", "Sex (1=Male)"),
+  Estimate  = c(-0.400135, -0.026109, -0.233615),
+  Std.Error = c(0.182288, 0.010752, 0.068303),
+  t.value   = c(-2.19506, -2.42830, -3.42029),
+  p.value   = c("0.0364*", "0.0216*", "0.0019**")
+)
+
+fit_stats <- data.frame(
+  Variable  = c("Observations","RMSE","Adj. R²","Within R²",
+                "State FEs","Year FEs","Individual Controls"),
+  Estimate  = c("3,509","2.640","0.028","0.005","Yes","Yes","Yes"),
+  Std.Error = rep("", 7), t.value = rep("", 7), p.value = rep("", 7)
+)
+
+kbl(rbind(main_tidy, fit_stats),
+    format = "html", booktabs = TRUE, align = "lcccc",
+    col.names = c("Variable","Estimate","Std. Error","t-value","p-value")) |>
+  kable_styling(bootstrap_options = c("hover","condensed","striped"),
+                font_size = 20, full_width = FALSE) |>
+  row_spec(nrow(main_tidy), extra_css = "border-bottom: 2px solid;") |>
+  footnote(
+    general = "Dependent variable is the inverse hyperbolic sine of annual OOP spending. Standard errors clustered at the state level. * p < 0.05, ** p < 0.01.",
+    general_title = "", footnote_as_chunk = TRUE
+  )
+```
+
+## Statistical and Economic Significance
+
+-   **Statistical Significance**: The Treatment × Post coefficient is **−0.400 (p = 0.036)**, significant at the 95% confidence level with standard errors clustered at the state level. The result clears the conventional threshold for statistical significance.
+
+-   **Transform OOP Back**: Because the outcome is asinh-transformed, the coefficient is converted to a percentage change via exponentiation:
+$$(e^{-0.400} - 1) \times 100 \approx -33.1\%$$
+-   **Interpretation**: The 2014 ACA Medicaid expansion was associated with an approximate **33% reduction** in annual OOP medical spending among non-retired adults aged 50–65 in expansion states relative to never-expanding states. For a population approaching retirement with limited capacity to absorb large medical expenditures, a one-third reduction in out-of-pocket financial exposure represents a **meaningful improvement in economic stability** — not merely a statistically detectable shift.
+
+-   **Control Variables**: Older age is associated with slightly lower asinh OOP spending within the 50–65 window (β = −0.026, p = 0.022). Male heads of household report lower OOP spending on average (β = −0.234, p = 0.002), consistent with documented patterns of lower healthcare utilization among men.
+
+## Potential Mechanisms
+
+-   **Direct Cost-Sharing Reduction**: The most immediate pathway is through Medicaid's cost-sharing structure — the program covers a broad range of medical services with **minimal deductibles, co-payments, and coinsurance**, meaning newly enrolled individuals would have seen a direct reduction in the share of medical expenses paid out of pocket from the moment of enrollment.
+
+-   **Substitution in Care-Seeking Behavior**: Prior to gaining coverage, uninsured adults in this age group were more likely to **delay care or rely on emergency services**, which carry substantially higher OOP costs than routine or preventive care. Access to Medicaid lowers the marginal cost of routine utilization, likely shifting newly insured individuals toward lower-cost care settings and reducing the incidence of high-cost acute events.
+
+-   **Delayed Accumulation**: The divergence visible in the parallel trends figure — modest in 2015, pronounced by 2017 — is consistent with the behavioral channel. Shifts in care-seeking patterns and the accumulation of benefits from preventive care would be expected to **build gradually** following enrollment rather than materializing instantaneously.
+
+# Robustness Checks
+
+## Robustness Check 1: No Individual Controls {.center}
+
+```{r}
+#| label: tbl-no-controls
+#| results: asis
+#| tbl-cap: "Robustness Check: No Individual Controls"
+
+no_controls_tidy <- data.frame(
+  Variable  = c("Treatment × Post"),
+  Estimate  = c(-0.393425),
+  Std.Error = c(0.183557),
+  t.value   = c(-2.14334),
+  p.value   = c("0.0406*")
+)
+
+fit_stats_nc <- data.frame(
+  Variable  = c("Observations","RMSE","Adj. R²","Within R²",
+                "State FEs","Year FEs","Individual Controls"),
+  Estimate  = c("3,509","2.644","0.025","0.001","Yes","Yes","No"),
+  Std.Error = rep("", 7), t.value = rep("", 7), p.value = rep("", 7)
+)
+
+kbl(rbind(no_controls_tidy, fit_stats_nc),
+    format = "html", booktabs = TRUE, align = "lcccc",
+    col.names = c("Variable","Estimate","Std. Error","t-value","p-value")) |>
+  kable_styling(bootstrap_options = c("hover","condensed","striped"),
+                font_size = 20, full_width = FALSE) |>
+  row_spec(nrow(no_controls_tidy), extra_css = "border-bottom: 2px solid;") |>
+  footnote(
+    general = "Age and sex controls excluded. Standard errors clustered at the state level. * p < 0.05.",
+    general_title = "", footnote_as_chunk = TRUE
+  )
+```
+
+## Robustness Check 2: Placebo Test {.center}
+
+```{r}
+#| label: tbl-placebo
+#| results: asis
+#| tbl-cap: "Robustness Check: Placebo Test (2013 as Fake Post)"
+
+placebo_tidy <- data.frame(
+  Variable  = c("Treatment × Post (Placebo)", "Age", "Sex (1=Male)"),
+  Estimate  = c(-0.032236, -0.033534, -0.208078),
+  Std.Error = c(0.237338, 0.022948, 0.142197),
+  t.value   = c(-0.135821, -1.461304, -1.463304),
+  p.value   = c("0.8929", "0.1543", "0.1538")
+)
+
+fit_stats_pl <- data.frame(
+  Variable  = c("Observations","RMSE","Adj. R²","State FEs","Year FEs","Individual Controls"),
+  Estimate  = c("1,150","2.743","0.002","No","No","Yes"),
+  Std.Error = rep("", 6), t.value = rep("", 6), p.value = rep("", 6)
+)
+
+kbl(rbind(placebo_tidy, fit_stats_pl),
+    format = "html", booktabs = TRUE, align = "lcccc",
+    col.names = c("Variable","Estimate","Std. Error","t-value","p-value")) |>
+  kable_styling(bootstrap_options = c("hover","condensed","striped"),
+                font_size = 20, full_width = FALSE) |>
+  row_spec(nrow(placebo_tidy), extra_css = "border-bottom: 2px solid;") |>
+  footnote(
+    general = "Pre-expansion waves only (2011–2013); 2013 assigned as fake post. Standard errors clustered at the state level.",
+    general_title = "", footnote_as_chunk = TRUE
+  )
+```
+
+## What the Robustness Checks Tell Us
+
+-   **No Controls (β = −0.393, p = 0.041)**: Dropping age and sex controls produces a treatment effect nearly identical in magnitude and significance to the main estimate. This stability indicates the result is **not driven by compositional differences** between treatment and control states — the finding holds regardless of whether demographic controls are included.
+
+-   **Placebo Test (β = −0.032, p = 0.893)**: Assigning 2013 as a fake post-period using only pre-expansion data yields a placebo interaction **statistically indistinguishable from zero**. This directly rules out the concern that treatment states were already on a differential downward OOP trend before 2014. The post-2014 divergence reflects the policy, not a pre-existing trend.
+
+-   **Takeaway**: Both checks reinforce the credibility of the main finding. The 33% reduction is robust to specification changes and cannot be explained by pre-expansion differences in OOP trajectories between groups.
+
+# Conclusion
+
+## Summary and Policy Implications
+
+-   **Main Result**: The 2014 ACA Medicaid expansion was associated with an approximate **33% reduction** in annual OOP medical spending among non-retired adults aged 50–65 in expansion states — statistically significant at the 95% confidence level (β = −0.400, p = 0.036), robust to specification changes, and supported by a null placebo test.
+
+-   **Medicaid as a Risk-Transfer Mechanism**: The results confirm that the expansion successfully **shifted a meaningful portion of medical expense risk** away from individuals who, prior to 2014, had no formal mechanism for pooling that risk. The documented reduction is not just a statistical artifact — for a population approaching retirement with limited time to recover from large financial shocks, a one-third reduction in personal medical exposure represents a substantive improvement in economic stability.
+
+-   **Policy Implication**: The findings carry a direct and quantifiable message for states that have not expanded Medicaid — **non-expansion carries a measurable cost** in terms of financial risk borne by low-income pre-Medicare adults. Independent of the broader fiscal debate, this population remains demonstrably more exposed to medical expense risk in states that have not adopted the policy.
+
+## Limitations and Future Directions
+
+::: {style="font-size: 0.9em;"}
+
+-   **Pre-Trend Window**: The absence of 2011 observations for a subset of the treatment group restricts the pre-trend visualization to a single pre-expansion wave. This is addressed by the placebo test, but future work using data sources with complete state-level coverage across the pre-expansion period — such as the restricted-access versions of MEPS or HRS — would strengthen the identification strategy directly.
+
+-   **Mechanisms Not Directly Identified**: The analysis cannot distinguish whether the OOP reduction is driven primarily by Medicaid's cost-sharing structure, reduced reliance on emergency services, or a shift toward preventive care. Isolating these channels would sharpen the policy interpretation and is a natural direction for future work.
+
+-   **Post-Period Limited to 2017**: The analysis captures only the first few years of the expansion. A longer panel would allow for an assessment of whether the financial relief persisted as enrollment stabilized, or whether it diminished over time as the newly insured adjusted their healthcare consumption.
+
+-   **Unobservable State Differences**: The state-level comparison cannot fully rule out that never-expanding and 2014 expansion states differ along unobservable dimensions. This is an inherent limitation of quasi-experimental designs using state policy variation and warrants acknowledgment in interpreting the causal claim.
+
+:::
+
+## References
+
+::: {#refs}
+:::
+
+# Questions?

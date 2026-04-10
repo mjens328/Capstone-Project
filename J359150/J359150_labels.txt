@@ -1,0 +1,66 @@
+****** PSID DATA CENTER ************************* 
+****** Variable labels for JobID = 359150 ******* 
+
+Variable    Labels
+
+ER30000    RELEASE NUMBER                          
+ER30001    1968 INTERVIEW NUMBER                   
+ER30002    PERSON NUMBER                         68
+ER32000    SEX OF INDIVIDUAL                       
+ER32006    WHETHER SAMPLE OR NONSAMPLE             
+ER47301    RELEASE NUMBER                          
+ER47303    PSID STATE OF RESIDENCE CODE            
+ER47305    SPLITOFF INDICATOR                      
+ER47317    AGE OF HEAD                             
+ER47318    SEX OF HEAD                             
+ER48949    W39B2 AMOUNT OF MEDICAL BILLS           
+ER51748    H64 TOTAL HOSPITAL/NURSNG HOME EXPENSES 
+ER51754    H70 TOT DR/OUTPT SURGRY/DENTAL EXPENSES 
+ER51760    H76 TOTAL PRESCRIPTN/OTR SVCS EXPENSES  
+ER34101    2011 INTERVIEW NUMBER                   
+ER34102    SEQUENCE NUMBER                       11
+ER34103    RELATION TO HEAD                      11
+ER34116    EMPLOYMENT STATUS                     11
+ER53001    RELEASE NUMBER                          
+ER53003    PSID STATE OF RESIDENCE CODE            
+ER53005    SPLITOFF INDICATOR                      
+ER53017    AGE OF HEAD                             
+ER53018    SEX OF HEAD                             
+ER53023    HEAD MARITAL STATUS                     
+ER54702    W39B2 AMOUNT MEDICAL BILLS              
+ER57491    H64 TOTAL HOSPITAL/NURSING EXPENSES PY  
+ER57497    H70 TOT DR/OUTPT SURGRY/DENTAL EXPENSES 
+ER57503    H76 TOTAL PRESCRIPTN/OTR SVCS EXPENSES  
+ER34201    2013 INTERVIEW NUMBER                   
+ER34202    SEQUENCE NUMBER                       13
+ER34203    RELATION TO HEAD                      13
+ER34216    EMPLOYMENT STATUS                     13
+ER60001    RELEASE NUMBER                          
+ER60003    PSID STATE OF RESIDENCE CODE            
+ER60005    SPLITOFF INDICATOR                      
+ER60017    AGE OF HEAD                             
+ER60018    SEX OF HEAD                             
+ER60024    HEAD MARITAL STATUS                     
+ER61813    W39B2 AMOUNT MEDICAL BILLS              
+ER64613    H64 TOTAL HOSPITAL/NURSING EXPENSES PY  
+ER64619    H70 TOT DR/OUTPT SURGRY/DENTAL EXPENSES 
+ER64625    H76 TOTAL PRESCRIPTN/OTR SVCS EXPENSES  
+ER34301    2015 INTERVIEW NUMBER                   
+ER34302    SEQUENCE NUMBER                       15
+ER34303    RELATION TO HEAD                      15
+ER34317    EMPLOYMENT STATUS                     15
+ER66001    RELEASE NUMBER                          
+ER66003    PSID STATE OF RESIDENCE CODE            
+ER66005    SPLITOFF INDICATOR                      
+ER66017    AGE OF REFERENCE PERSON                 
+ER66018    SEX OF REFERENCE PERSON                 
+ER67867    W39B2 AMOUNT MEDICAL BILLS              
+ER70689    H64 TOTAL HOSPITAL/NURSING EXPENSES PY  
+ER70694    H70 TOT DR/OUTPT SURGRY/DENTAL EXPENSES 
+ER70698    H76 TOTAL PRESCRIPTN/OTR SVCS EXPENSES  
+ER34501    2017 INTERVIEW NUMBER                   
+ER34502    SEQUENCE NUMBER                       17
+ER34503    RELATION TO REFERENCE PERSON          17
+ER34516    EMPLOYMENT STATUS                     17
+
+*** End of labels ******************************* 
